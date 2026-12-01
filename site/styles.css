@@ -8,7 +8,6 @@
   --accent-text: #fff6ea;
   --hot: #ffb400;
   --glow: rgba(255, 170, 60, .3);
-  --wall: #17100c;
   --brass: #d9a441;
 
   --font-display: "Unbounded", system-ui, sans-serif;
@@ -1359,147 +1358,52 @@ html { scroll-padding-top: 84px; }
   .quiz__formats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ===== Інтро: арка, двері з горіха, латунний ключ ===== */
+/* ===== Інтро: срібна кришка на підносі першого екрана (місце і розмір задає main.js) ===== */
 .intro {
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  transform-origin: 50% 54%;
 }
 .no-intro .intro { display: none; }
-
-.portal {
-  --h: min(84vh, 150vw);
+.cloche {
   position: absolute;
-  left: 50%;
-  bottom: 7vh;
-  width: calc(var(--h) * .6);
-  height: var(--h);
-  transform: translateX(-50%);
-  border-radius: calc(var(--h) * .3) calc(var(--h) * .3) 0 0;
-  /* стіна навколо арки: тінь повторює форму арки, тож у прорізі видно сайт */
-  box-shadow: 0 0 0 300vmax var(--wall);
-}
-/* лиштва арки */
-.portal::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--h) * -.035) calc(var(--h) * -.035) 0;
-  border-radius: calc(var(--h) * .335) calc(var(--h) * .335) 0 0;
-  border: calc(var(--h) * .02) solid #2a1c14;
-  border-bottom: 0;
-  box-shadow: inset 0 0 0 1px rgba(255, 220, 170, .1), 0 0 0 1px rgba(255, 220, 170, .08);
-  pointer-events: none;
-}
-
-.portal__seam {
-  position: absolute;
-  left: 50%;
-  top: 4%;
-  bottom: 0;
-  width: 4px;
-  margin-left: -2px;
-  background: #ffcf7a;
-  filter: blur(3px);
-  opacity: .5;
-}
-
-.portal__leaves { position: absolute; inset: 0; perspective: 2200px; }
-.leaf {
-  position: absolute;
+  left: 0;
   top: 0;
-  width: 50%;
-  height: 100%;
-  display: block;
-  backface-visibility: hidden;
-  filter: drop-shadow(0 0 1px rgba(0, 0, 0, .8));
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .55));
 }
-.leaf--left { left: 0; transform-origin: 0 50%; }
-.leaf--right { right: 0; transform-origin: 100% 50%; }
-
-/* теплий світлодіод в укосі арки, як на референсі */
-.portal__reveal {
+.cloche__svg { display: block; overflow: visible; }
+/* під першим екраном (на телефоні він нижчий за екран) наступні блоки поки сховані */
+.intro__veil {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 2px rgba(255, 200, 120, .55), inset 0 0 26px 4px rgba(255, 160, 60, .55);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, transparent, var(--bg) 48px);
   pointer-events: none;
 }
-
-.portal__floor {
+/* тепле світло з-під кришки */
+.intro__glow {
   position: absolute;
-  left: -60%;
-  right: -60%;
-  top: 100%;
-  height: 12vh;
-  background: radial-gradient(ellipse 40% 60% at 50% 0, rgba(255, 170, 70, .28), transparent 70%);
-  pointer-events: none;
-}
-
-/* декоративні молдинги на стіні */
-.wall-panel {
-  position: absolute;
-  top: 12vh;
-  bottom: 7vh;
-  width: min(20vw, 260px);
-  border: 2px solid rgba(255, 220, 170, .05);
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 14px rgba(255, 220, 170, .015);
-}
-.wall-panel--left { right: calc(50% + min(84vh, 150vw) * .3 + 7vw); }
-.wall-panel--right { left: calc(50% + min(84vh, 150vw) * .3 + 7vw); }
-
-.lock { position: absolute; left: 50%; top: 70%; width: 0; height: 0; z-index: 3; }
-.lock__plate {
-  position: absolute;
-  left: -20px;
-  top: -26px;
-  width: 40px;
-  height: 86px;
-  border-radius: 20px;
-  background: radial-gradient(circle at 38% 28%, #f6d58a, #c48a2c 58%, #7d5114);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 240, 200, .35);
-}
-.lock__hole {
-  position: absolute;
-  left: 50%;
-  top: 20px;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
   border-radius: 50%;
-  background: #140b04;
-}
-.lock__hole::after {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: 8px;
-  border: 3px solid transparent;
-  border-top: 18px solid #140b04;
-  border-bottom: 0;
-}
-.lock__flash {
-  position: absolute;
-  left: -60px;
-  top: -60px;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 230, 160, .95), rgba(255, 170, 60, .4) 45%, transparent);
+  background: radial-gradient(closest-side, rgba(255, 222, 160, .95), rgba(255, 160, 70, .5) 42%, rgba(255, 120, 40, .15) 70%, transparent);
+  mix-blend-mode: screen;
   opacity: 0;
   pointer-events: none;
 }
-.key {
+/* пара */
+.intro__steam {
   position: absolute;
-  left: -25px;
-  top: -135px;
-  width: 50px;
-  height: 150px;
-  overflow: visible;
-  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .5));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 248, 238, .6), rgba(255, 248, 238, .18) 55%, transparent);
+  filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
 }
+/* під час інтро кнопка не має власного переходу прозорості, інакше блимає */
+html:not(.no-intro) .hero__cta { transition: none; }
 
 .intro__skip {
   position: absolute;
@@ -1564,8 +1468,6 @@ html { scroll-padding-top: 84px; }
   .hero__actions .btn { width: 100%; }
   .fact strong { font-size: 1.4rem; }
   .fact { font-size: .8125rem; }
-  .lock { transform: scale(.75); }
-  .wall-panel { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1756,21 +1658,7 @@ p, li, blockquote, summary { text-wrap: pretty; }
 /* ===== Інтро: поки грає, сторінка не гортається ===== */
 html:not(.no-intro) { overflow: hidden; }
 
-/* на телефоні арка майже на весь екран; радіус підігнаний під арку стулок
-   (по горизонталі - половина ширини, по вертикалі - 30% висоти) */
 @media (max-width: 760px) {
-  .portal {
-    --h: calc(100svh - 14px);
-    width: calc(100vw - 36px);
-    bottom: 0;
-    border-radius: 50% 50% 0 0 / calc(var(--h) * .3) calc(var(--h) * .3) 0 0;
-  }
-  .portal::before {
-    inset: -12px -12px 0;
-    border-width: 8px;
-    border-radius: 50% 50% 0 0 / calc(var(--h) * .3 + 12px) calc(var(--h) * .3 + 12px) 0 0;
-  }
-  .portal__floor { display: none; }
   .intro__skip { right: 50%; transform: translateX(50%); bottom: 18px; }
 }
 

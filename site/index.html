@@ -46,7 +46,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
   <!-- ?v= — щоб браузер не брав застарілу версію з кешу; міняти при кожному оновленні -->
-  <link rel="stylesheet" href="styles.css?v=119">
+  <link rel="stylesheet" href="styles.css?v=120">
 
   <!-- GSAP вантажимо якомога раніше: поки його немає, інтро не може стартувати -->
   <link rel="preload" as="script" href="js/gsap.min.js">
@@ -78,38 +78,9 @@
 </head>
 <body>
 
-  <!-- Спільні елементи дверей: стулка з горіха, книжкове дзеркалення текстури -->
+  <!-- Спільні елементи: ключ для етапів і фіналу квізу -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <linearGradient id="walnut" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#5b321b"/>
-        <stop offset=".35" stop-color="#6d3e22"/>
-        <stop offset=".7" stop-color="#5f351d"/>
-        <stop offset="1" stop-color="#4a2814"/>
-      </linearGradient>
-      <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-        <stop offset=".55" stop-color="#ffd9a8" stop-opacity=".09"/>
-        <stop offset=".75" stop-color="#fff" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="edgeShade" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#000" stop-opacity="0"/>
-        <stop offset="1" stop-color="#000" stop-opacity=".45"/>
-      </linearGradient>
-      <linearGradient id="brassBar" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#8a5a16"/>
-        <stop offset=".45" stop-color="#f3d58e"/>
-        <stop offset="1" stop-color="#a26c1d"/>
-      </linearGradient>
-      <!-- текстура волокон: розтягнутий по вертикалі шум -->
-      <filter id="grainDark" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.11 0.0028" numOctaves="4" seed="11"/>
-        <feColorMatrix type="matrix" values="0 0 0 0 .1  0 0 0 0 .045  0 0 0 0 .015  3.4 0 0 0 -1.4"/>
-      </filter>
-      <filter id="grainLight" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.0012" numOctaves="3" seed="4"/>
-        <feColorMatrix type="matrix" values="0 0 0 0 .9  0 0 0 0 .62  0 0 0 0 .38  -1.1 0 0 0 .5"/>
-      </filter>
       <!-- ключ для етапів і фіналу квізу; точка входу в замок — (50, 94) -->
       <linearGradient id="keyBrassS" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#fbe3a2"/>
@@ -126,68 +97,15 @@
         </g>
         <ellipse cx="44" cy="22" rx="6" ry="3" fill="#fff" fill-opacity=".45"/>
       </symbol>
-      <clipPath id="leafShape"><path d="M300 1000H0V300A300 300 0 0 1 300 0Z"/></clipPath>
-      <symbol id="leaf" viewBox="0 0 300 1000">
-        <g clip-path="url(#leafShape)">
-          <rect width="300" height="1000" fill="url(#walnut)"/>
-          <rect width="300" height="1000" filter="url(#grainDark)"/>
-          <rect width="300" height="1000" filter="url(#grainLight)"/>
-          <!-- верхня арочна філенка -->
-          <path d="M46 645V300A254 254 0 0 1 268 48V645Z" fill="none" stroke="#1d0e05" stroke-opacity=".6" stroke-width="9"/>
-          <path d="M52 639V300A248 248 0 0 1 262 54V639Z" fill="none" stroke="#ffd9a8" stroke-opacity=".14" stroke-width="2"/>
-          <path d="M64 627V300A236 236 0 0 1 250 66V627Z" fill="#000" fill-opacity=".07" stroke="#1d0e05" stroke-opacity=".35" stroke-width="3"/>
-          <!-- нижня філенка -->
-          <rect x="46" y="695" width="222" height="250" rx="2" fill="none" stroke="#1d0e05" stroke-opacity=".6" stroke-width="9"/>
-          <rect x="52" y="701" width="210" height="238" fill="none" stroke="#ffd9a8" stroke-opacity=".14" stroke-width="2"/>
-          <rect x="64" y="713" width="186" height="214" fill="#000" fill-opacity=".07" stroke="#1d0e05" stroke-opacity=".35" stroke-width="3"/>
-          <rect width="300" height="1000" fill="url(#sheen)"/>
-          <rect x="282" width="18" height="1000" fill="url(#edgeShade)"/>
-          <!-- латунна ручка-планка -->
-          <rect x="268" y="452" width="11" height="170" rx="5.5" fill="url(#brassBar)"/>
-          <rect x="264" y="462" width="8" height="10" rx="2" fill="#7a4e14"/>
-          <rect x="264" y="602" width="8" height="10" rx="2" fill="#7a4e14"/>
-        </g>
-      </symbol>
     </defs>
   </svg>
 
-  <!-- ===== 0. Інтро: ключ відчиняє двері ===== -->
+  <!-- ===== 0. Інтро: срібна кришка піднімається з підносу першого екрана, під нею - заклади ===== -->
   <div class="intro" aria-hidden="true">
-    <div class="wall-panel wall-panel--left"></div>
-    <div class="wall-panel wall-panel--right"></div>
-    <div class="portal">
-      <div class="portal__seam"></div>
-      <div class="portal__leaves">
-        <svg class="leaf leaf--left" viewBox="0 0 300 1000" preserveAspectRatio="none"><use href="#leaf"/></svg>
-        <svg class="leaf leaf--right" viewBox="0 0 300 1000" preserveAspectRatio="none"><g transform="translate(300 0) scale(-1 1)"><use href="#leaf"/></g></svg>
-      </div>
-      <div class="portal__reveal"></div>
-      <div class="lock">
-        <div class="lock__plate"><span class="lock__hole"></span></div>
-        <span class="lock__flash"></span>
-        <svg class="key" viewBox="0 0 100 300" aria-hidden="true">
-          <defs>
-            <linearGradient id="keyBrass" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#fbe3a2"/>
-              <stop offset=".4" stop-color="#dcaa48"/>
-              <stop offset="1" stop-color="#8a5a16"/>
-            </linearGradient>
-          </defs>
-          <g fill="url(#keyBrass)" stroke="#6b430f" stroke-width="1.5">
-            <!-- вушко-трилисник -->
-            <path fill-rule="evenodd" d="M50 4a19 19 0 0 1 18 25 19 19 0 0 1 4 36 19 19 0 0 1-22 14 19 19 0 0 1-22-14 19 19 0 0 1 4-36A19 19 0 0 1 50 4zm0 32a12 12 0 1 0 0 24 12 12 0 0 0 0-24z"/>
-            <!-- комірець -->
-            <rect x="38" y="80" width="24" height="7" rx="2"/>
-            <rect x="42" y="88" width="16" height="6" rx="2"/>
-            <!-- стрижень і борідка -->
-            <rect x="45" y="94" width="10" height="176" rx="2"/>
-            <path d="M55 228h22v9h-8v7h8v18H55z"/>
-          </g>
-          <ellipse cx="44" cy="22" rx="6" ry="3" fill="#fff" fill-opacity=".45"/>
-        </svg>
-      </div>
-      <div class="portal__floor"></div>
-    </div>
+    <span class="intro__veil"></span>
+    <span class="intro__glow"></span>
+    <span class="intro__steam"></span><span class="intro__steam"></span><span class="intro__steam"></span>
+    <div class="cloche"><svg class="cloche__svg"></svg></div>
     <button class="intro__skip" type="button">Пропустити</button>
   </div>
 
@@ -1051,6 +969,6 @@
 
   <script src="js/gsap.min.js"></script>
   <script src="js/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=62"></script>
+  <script src="main.js?v=63"></script>
 </body>
 </html>

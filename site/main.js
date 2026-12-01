@@ -4,59 +4,157 @@
   var hasGsap = !!window.gsap;
 
   /* =========================================================
-     0. Інтро: ключ входить у замок, провертається, двері
-        відчиняються, і ми «заходимо» в арку
+     0. Інтро: на підносі першого екрана стоїть срібна кришка,
+        вона піднімається, з-під неї світло і пара, і на підносі
+        виростають заклади. Підніс справжній, тому переходу не видно
      ========================================================= */
   var tl = null;
+  var introHide = '.site-header, .hero__head, .hero__cta, .hero__bottom, .stage__hint, .orbit, .tray';
 
   function finishIntro() {
     try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
     root.classList.add('no-intro');
   }
+  function introClear() {
+    if (!hasGsap) return;
+    gsap.set('.site-header, .hero__head, .hero__cta, .hero__bottom, .orbit', { clearProps: 'opacity,transform' });
+    gsap.set('.stage__hint, .tray', { clearProps: 'opacity' });   // їхній transform не чіпаємо
+  }
 
-  // уся анімація ~1,5 с: ключ → поворот → двері → крок в арку
   function playIntro() {
     if (!hasGsap) return finishIntro();
     window.__introStarted = true;
     root.classList.remove('no-intro');
     window.scrollTo(0, 0);
     if (tl) tl.kill();
+    gsap.set(introHide, { opacity: 0 });
+    // піднос ставить на місце орбіта (layout), тож міряємо після її першого кадру
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        try { buildIntro(); } catch (e) { tl = null; introClear(); finishIntro(); }
+      });
+    });
+    // запобіжник: якщо анімація так і не почалась, сторінка не лишається прихованою
+    setTimeout(function () {
+      if (!tl && !root.classList.contains('no-intro')) { introClear(); finishIntro(); }
+    }, 3000);
+  }
 
-    gsap.set('.intro', { opacity: 1, scale: 1 });
-    gsap.set('.leaf', { rotationY: 0 });
-    gsap.set('.lock', { opacity: 1 });
-    gsap.set('.portal__seam', { opacity: .5 });
-    gsap.set('.lock__flash', { opacity: 0, scale: .4 });
-    // точка обертання — замкова щілина (25px, 47px у координатах ключа після входу)
-    gsap.set('.key', {
-      x: 140, y: -170, scale: 1.8, rotate: -35, opacity: 0,
-      transformOrigin: '25px 47px',
-      clipPath: 'inset(0px 0px 15px 0px)'
+  function buildIntro() {
+    if (root.classList.contains('no-intro')) return;   // уже пропустили
+    var trayBox = document.querySelector('.tray');
+    var r = trayBox && trayBox.getBoundingClientRect();
+    if (!r || r.width < 20) { introClear(); return finishIntro(); }
+
+    // кришка стоїть на дні підносу: основа - еліпс тієї ж сплюснутості, що й дно
+    var rx = r.width * 0.36;
+    var bry = rx * (r.height * 0.41) / (r.width * 0.435);
+    var cx = r.left + r.width / 2;
+    var cy = r.top + r.height * 0.52;
+    var dh = Math.max(rx * 0.55, Math.min(rx * 0.95, cy - 105));   // висота купола: на широкому підносі нижча, щоб уміщалась в екран
+    var pad = rx * 0.25;
+    var top = dh + rx * 0.22 + pad;           // від верху svg до основи
+    var vw = (rx + pad) * 2, vh = top + bry * 3.6 + pad;
+    var f = function (v) { return v.toFixed(1); };
+
+    var cloche = document.querySelector('.cloche');
+    var svg = cloche.querySelector('.cloche__svg');
+    svg.setAttribute('width', f(vw));
+    svg.setAttribute('height', f(vh));
+    svg.setAttribute('viewBox', f(-rx - pad) + ' ' + f(-top) + ' ' + f(vw) + ' ' + f(vh));
+    cloche.style.left = f(cx - rx - pad) + 'px';
+    cloche.style.top = f(cy - top) + 'px';
+    svg.innerHTML =
+      '<defs>' +
+        // смуги відблисків на куполі, як на полірованій сталі
+        '<linearGradient id="clOut" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#4f4945"/><stop offset=".1" stop-color="#9d968f"/><stop offset=".24" stop-color="#5d5752"/>' +
+          '<stop offset=".38" stop-color="#d9d3cb"/><stop offset=".46" stop-color="#fffdf8"/><stop offset=".54" stop-color="#f2ece4"/>' +
+          '<stop offset=".64" stop-color="#8a837c"/><stop offset=".8" stop-color="#5a544f"/><stop offset=".92" stop-color="#a59e97"/><stop offset="1" stop-color="#46403c"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="clShade" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".55" stop-color="#000" stop-opacity="0"/>' +
+          '<stop offset=".9" stop-color="#ff9a40" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".3"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="clIn" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#3a3532"/><stop offset=".28" stop-color="#8e8780"/><stop offset=".5" stop-color="#d6cfc6"/>' +
+          '<stop offset=".72" stop-color="#7a736c"/><stop offset="1" stop-color="#34302d"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="clWarm" cx=".5" cy=".75" r=".6"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="clKnob" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#b9b2aa"/><stop offset="1" stop-color="#4a4440"/></radialGradient>' +
+      '</defs>' +
+      '<path class="cl-out" fill="url(#clOut)"/>' +
+      '<path class="cl-shade" fill="url(#clShade)"/>' +
+      '<path class="cl-lip" fill="none" stroke="#fffaf2" stroke-opacity=".85" stroke-width="1.6"/>' +
+      '<ellipse class="cl-in" cx="0" cy="0" rx="' + f(rx) + '" fill="url(#clIn)" stroke="#f6f1ea" stroke-width="1.6"/>' +
+      '<ellipse class="cl-warm" cx="0" cy="0" rx="' + f(rx * 0.92) + '" fill="url(#clWarm)"/>' +
+      '<ellipse cx="0" cy="' + f(-dh + rx * 0.01) + '" rx="' + f(rx * 0.11) + '" ry="' + f(rx * 0.03) + '" fill="#6f6964"/>' +
+      '<circle cx="0" cy="' + f(-dh - rx * 0.065) + '" r="' + f(rx * 0.075) + '" fill="url(#clKnob)"/>';
+
+    var clOut = svg.querySelector('.cl-out'), clShade = svg.querySelector('.cl-shade');
+    var clLip = svg.querySelector('.cl-lip'), clIn = svg.querySelector('.cl-in'), clWarm = svg.querySelector('.cl-warm');
+    // o: 0 - кришка стоїть, 1 - відхилена назад, видно її нутро
+    var draw = function (o) {
+      var ri = bry + (Math.max(bry, rx * 0.5) - bry) * o;   // отвір кришки: не круглий навіть на телефоні
+      var d = 'M' + f(-rx) + ' 0A' + f(rx) + ' ' + f(dh) + ' 0 0 1 ' + f(rx) + ' 0A' + f(rx) + ' ' + f(ri) + ' 0 0 1 ' + f(-rx) + ' 0Z';
+      clOut.setAttribute('d', d);
+      clShade.setAttribute('d', d);
+      clLip.setAttribute('d', 'M' + f(-rx) + ' 0A' + f(rx) + ' ' + f(ri) + ' 0 0 0 ' + f(rx) + ' 0');
+      clIn.setAttribute('ry', f(ri));
+      clIn.style.opacity = Math.min(1, o * 5).toFixed(2);
+      clWarm.setAttribute('ry', f(ri * 0.85));
+      clWarm.style.opacity = Math.min(1, o * 3).toFixed(2);
+    };
+    draw(0);
+
+    var glow = document.querySelector('.intro__glow');
+    var gw = r.width * 1.05, gh = Math.max(r.height * 2.4, rx * 1.6);
+    glow.style.cssText = 'left:' + f(cx - gw / 2) + 'px;top:' + f(cy - gh * 0.6) + 'px;width:' + f(gw) + 'px;height:' + f(gh) + 'px';
+    var steam = Array.prototype.slice.call(document.querySelectorAll('.intro__steam'));
+    steam.forEach(function (el, i) {
+      var sw = rx * (0.6 + i * 0.12);
+      el.style.cssText = 'left:' + f(cx + rx * [-0.38, 0.02, 0.36][i] - sw / 2) + 'px;top:' + f(cy - sw * 1.1) + 'px;width:' + f(sw) + 'px;height:' + f(sw * 1.25) + 'px';
     });
 
+    var veil = document.querySelector('.intro__veil');
+    veil.style.top = Math.round(document.querySelector('.hero').getBoundingClientRect().bottom - 56) + 'px';
+    gsap.set(veil, { opacity: 1 });
+
+    var st = { o: 0 };
+    gsap.set(cloche, { x: 0, y: 0, rotation: 0, opacity: 0, transformOrigin: f(pad) + 'px ' + f(top) + 'px' });
+    gsap.set(glow, { opacity: 0, scale: .6 });
+    gsap.set(steam, { opacity: 0, y: 0, scale: .6 });
+
     tl = gsap.timeline({ onComplete: function () { window.scrollTo(0, 0); finishIntro(); } });
-    tl.to('.key', { opacity: 1, duration: .2 })
-      // ключ підлітає до замка
-      .to('.key', { x: 0, y: 0, scale: 1, rotate: 0, duration: .4, ease: 'power3.out' }, '<')
-      // входить у щілину: стрижень ховається в замку, а не зникає
-      .to('.key', { y: 88, clipPath: 'inset(0px 0px 103px 0px)', duration: .2, ease: 'power2.in' }, '+=.02')
-      // поворот і клацання
-      .to('.key', { rotate: 90, duration: .22, ease: 'back.out(2)' }, '+=.03')
-      .to('.lock__flash', { opacity: 1, scale: 1.4, duration: .1, yoyo: true, repeat: 1 }, '-=.1')
-      .to('.portal__seam', { opacity: 1, duration: .15 }, '<')
-      // двері відчиняються
-      .to('.lock', { opacity: 0, duration: .15 }, '+=.04')
-      .to('.leaf--left', { rotationY: 102, duration: .5, ease: 'power3.inOut' }, '<')
-      .to('.leaf--right', { rotationY: -102, duration: .5, ease: 'power3.inOut' }, '<')
-      .to('.portal__seam', { opacity: 0, duration: .2 }, '<')
-      // крок крізь арку
-      .to('.intro', { scale: 3.4, opacity: 0, duration: .4, ease: 'power2.in' }, '-=.28')
-      .from('.hero__head, .stage, .hero__bottom', { scale: 1.1, duration: .45, ease: 'power2.out', clearProps: 'transform' }, '<');
+    tl.to('.tray', { opacity: 1, duration: .3, ease: 'power1.out' }, 0)
+      // кришку ставлять на підніс
+      .fromTo(cloche, { y: -36, opacity: 0 }, { y: 0, opacity: 1, duration: .38, ease: 'power2.out' }, 0)
+      // ледь піднімається: з-під краю пробивається світло
+      .to(cloche, { y: -7, duration: .11, ease: 'power1.out' }, .44)
+      .to(glow, { opacity: .45, scale: .75, duration: .11 }, .44)
+      .to(cloche, { y: 0, duration: .1, ease: 'power1.in' }, .55)
+      .to(glow, { opacity: .12, duration: .1 }, .55)
+      // кришка піднімається і відхиляється назад
+      .to(cloche, { y: -dh * 1.05, rotation: -15, duration: .5, ease: 'power3.inOut' }, .7)
+      .to(st, { o: 1, duration: .5, ease: 'power2.inOut', onUpdate: function () { draw(st.o); } }, .7)
+      .to(glow, { opacity: .8, scale: 1.12, duration: .32, ease: 'power2.out' }, .76)
+      .to(steam, { opacity: .7, y: -r.height * .35, scale: 1, duration: .38, stagger: .06, ease: 'power1.out' }, .78)
+      .to(steam, { opacity: 0, y: -r.height * .95, scale: 1.5, duration: .45, stagger: .06, ease: 'power1.in' }, 1.12)
+      // з-під кришки виростають заклади
+      .fromTo('.orbit', { opacity: 0, y: r.height * .14 }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, .86)
+      // кришка відлітає вгору, з'являється решта першого екрана
+      .to(cloche, { y: -(cy + dh * 2.6), rotation: -24, opacity: 0, duration: .42, ease: 'power2.in' }, 1.18)
+      .to(glow, { opacity: 0, duration: .45 }, 1.22)
+      .to(veil, { opacity: 0, duration: .45 }, 1.3)
+      .fromTo('.site-header, .hero__head, .hero__cta, .hero__bottom', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .42, stagger: .05, ease: 'power2.out' }, 1.22)
+      .to('.stage__hint', { opacity: .7, duration: .4 }, 1.35)
+      .add(introClear);
 
     window.introTimeline = tl; // для налагодження в консолі
   }
 
-  function skipIntro() { if (tl) tl.progress(1); else finishIntro(); }
+  function skipIntro() { if (tl) tl.progress(1); else { introClear(); finishIntro(); } }
+  window.playIntro = playIntro;   // для налагодження: повторити інтро з консолі
 
   if (!root.classList.contains('no-intro')) playIntro();
   else { if (!location.hash) window.scrollTo(0, 0); finishIntro(); }
